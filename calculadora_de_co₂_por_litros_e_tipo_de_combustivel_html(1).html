@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de CO₂ – com espécies da Caatinga</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f9; }
+    .container { background: #fff; padding: 20px; border-radius: 10px; max-width: 720px; margin: auto; box-shadow: 0 4px 8px rgba(0,0,0,.08); }
+    h2 { text-align: center; margin: 0 0 18px; }
+    label { font-size: 14px; color: #333; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px){ .row, .row-3 { grid-template-columns: 1fr; } }
+    input, select, button { width: 100%; padding: 10px 12px; margin: 8px 0 14px; border-radius: 8px; border: 1px solid #cfd7e3; }
+    input:focus, select:focus { outline: none; border-color: #2e7d32; box-shadow: 0 0 0 3px rgba(46,125,50,.15); }
+    .hint { margin: -8px 0 10px; font-size: 12px; color: #6b7280; }
+    button { background: #2e7d32; color: #fff; border: none; cursor: pointer; font-weight: 700; }
+    button:hover { background: #246228; }
+    .result { margin-top: 10px; font-weight: bold; }
+    .mensagem { margin-top: 10px; padding: 10px; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 6px; color: #2e7d32; }
+    .erro { margin-top: 8px; color: #b00020; font-size: 13px; display:none; }
+    .note { font-size: 12px; color: #555; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
+    th, td { padding: 6px 8px; border-bottom: 1px dashed #e5e7eb; text-align: left; }
+    thead th { color: #6b7280; border-bottom: 1px solid #e5e7eb; }
+    .right { text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Calculadora de CO₂</h2>
+
+    <div class="row">
+      <div>
+        <label for="litros">Quantidade de litros</label>
+        <input type="number" id="litros" placeholder="Ex.: 50" inputmode="decimal" min="0" step="0.01">
+      </div>
+      <div>
+        <label for="combustivel">Tipo de combustível</label>
+        <select id="combustivel">
+          <option value="gasolina">Gasolina</option>
+          <option value="etanol">Etanol</option>
+          <option value="diesel">Diesel</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-3">
+      <div>
+        <label for="especie">Espécie (Caatinga)</label>
+        <select id="especie">
+          <option value="custom">— Escolha a espécie —</option>
+          <option value="angico">Angico (<i>Anadenanthera colubrina</i>)</option>
+          <option value="jurema">Jurema-preta (<i>Mimosa tenuiflora</i>)</option>
+          <option value="aroeira">Aroeira (<i>Myracrodruon urundeuva</i>)</option>
+          <option value="umbu">Umbuzeiro (<i>Spondias tuberosa</i>)</option>
+          <option value="juazeiro">Juazeiro (<i>Ziziphus joazeiro</i>)</option>
+          <option value="pauferro">Pau-ferro (<i>Caesalpinia ferrea</i>)</option>
+          <option value="ipero">Ipê-roxo (<i>Handroanthus impetiginosus</i>)</option>
+        </select>
+      </div>
+      <div>
+        <label for="absorver">Absorção por árvore (kg CO₂/ano)</label>
+        <input type="text" id="absorver" value="21" inputmode="decimal" />
+        <div class="hint">Você pode alterar este valor. Aceita vírgula ou ponto (ex.: 18,5).</div>
+      </div>
+      <div>
+        <label for="usarEspecie">Usar valor padrão da espécie?</label>
+        <select id="usarEspecie">
+          <option value="sim">Sim</option>
+          <option value="nao">Não</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="anos">Anos de compensação</label>
+        <input type="number" id="anos" value="1" min="1" step="1">
+      </div>
+      <div>
+        <label for="qtdArvores">Quantidade de árvores a plantar (opcional)</label>
+        <input type="number" id="qtdArvores" placeholder="Ex.: 50" min="0" step="1">
+        <div class="hint">Se preencher, mostramos também quanto tempo essa quantidade levaria para compensar.</div>
+      </div>
+    </div>
+
+    <button id="btnCalcular" type="button">Calcular</button>
+
+    <div class="erro" id="erro"></div>
+    <div class="result" id="resultado"></div>
+    <div class="mensagem" id="mensagem"></div>
+
+    <div class="note">
+      <strong>Valores de referência de absorção por espécie (indicativos):</strong>
+      <table>
+        <thead>
+          <tr>
+            <th>Espécie</th>
+            <th class="right">kg CO₂/árvore/ano</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Angico</td><td class="right">31</td></tr>
+          <tr><td>Jurema-preta</td><td class="right">15</td></tr>
+          <tr><td>Aroeira</td><td class="right">28</td></tr>
+          <tr><td>Umbuzeiro</td><td class="right">20</td></tr>
+          <tr><td>Juazeiro</td><td class="right">18</td></tr>
+          <tr><td>Pau-ferro</td><td class="right">26</td></tr>
+          <tr><td>Ipê-roxo</td><td class="right">23</td></tr>
+        </tbody>
+      </table>
+      <div class="hint">Obs.: números aproximados para fins educativos. O sequestro real varia por clima, solo, manejo, idade e espaçamento. Use fatores oficiais quando disponíveis.</div>
+    </div>
+  </div>
+
+  <script>
+    // Fatores médios de emissão (kg CO2 por litro)
+    const fatores = { gasolina: 2.31, etanol: 1.50, diesel: 2.68 };
+
+    // Absorções indicativas (kg CO2 por árvore por ano) para espécies da Caatinga
+    const especieAbs = {
+      angico: 31,
+      jurema: 15,
+      aroeira: 28,
+      umbu: 20,
+      juazeiro: 18,
+      pauferro: 26,
+      ipero: 23
+    };
+
+    const nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
+
+    const $ = (id) => document.getElementById(id);
+    const litrosEl = $('litros');
+    const combEl = $('combustivel');
+    const especieEl = $('especie');
+    const usarEspecieEl = $('usarEspecie');
+    const absorverEl = $('absorver');
+    const anosEl = $('anos');
+    const qtdArvoresEl = $('qtdArvores');
+    const erroEl = $('erro');
+    const resultadoEl = $('resultado');
+    const mensagemEl = $('mensagem');
+
+    // Converte string numérica aceitando vírgula como decimal
+    function parseBR(value){
+      if (value == null) return NaN;
+      return parseFloat(String(value).trim().replace(/\./g, '').replace(',', '.'));
+    }
+
+    function syncAbsorcaoDaEspecie(){
+      const especie = especieEl.value;
+      const usar = usarEspecieEl.value === 'sim';
+      if (usar && especieAbs[especie]){
+        absorverEl.value = String(especieAbs[especie]);
+        absorverEl.setAttribute('disabled', 'disabled');
+      } else {
+        absorverEl.removeAttribute('disabled');
+      }
+    }
+
+    function calcularCO2(){
+      erroEl.style.display = 'none';
+      erroEl.textContent = '';
+
+      const litros = parseBR(litrosEl.value);
+      const anos = parseInt(anosEl.value, 10);
+      const combustivel = combEl.value;
+      const absorver = parseBR(absorverEl.value);
+      const qtdArvores = parseInt(qtdArvoresEl.value, 10);
+
+      if (isNaN(litros) || litros <= 0){
+        erroEl.textContent = 'Informe uma quantidade de litros válida (> 0).';
+        erroEl.style.display = 'block';
+        resultadoEl.textContent = '';
+        mensagemEl.textContent = '';
+        return;
+      }
+      if (isNaN(absorver) || absorver <= 0){
+        erroEl.textContent = 'Absorção por árvore inválida. Use um número > 0 (ex.: 21 ou 18,5).';
+        erroEl.style.display = 'block';
+        resultadoEl.textContent = '';
+        mensagemEl.textContent = '';
+        return;
+      }
+      if (isNaN(anos) || anos <= 0){
+        erroEl.textContent = 'Anos inválido. Use um inteiro > 0.';
+        erroEl.style.display = 'block';
+        resultadoEl.textContent = '';
+        mensagemEl.textContent = '';
+        return;
+      }
+
+      // Persistir preferências principais
+      try {
+        localStorage.setItem('co2_absorver', String(absorver));
+        localStorage.setItem('co2_especie', especieEl.value);
+        localStorage.setItem('co2_usarEspecie', usarEspecieEl.value);
+      } catch (e) {}
+
+      const fator = fatores[combustivel] || 0;
+      const co2kg = litros * fator; // kg CO2
+      const arvoresNec = Math.ceil(co2kg / (absorver * anos));
+
+      let html = `🚗 Emissão estimada: <b>${nf.format(co2kg)}</b> kg de CO₂`;
+      html += `<br>🌳 Árvores necessárias: <b>${nf.format(arvoresNec)}</b> árvore(s) em ${anos} ano(s).`;
+
+      // Se o usuário informou uma quantidade de árvores, calcular em quantos anos compensaria
+      if (!isNaN(qtdArvores) && qtdArvores > 0){
+        const anosComp = co2kg / (qtdArvores * absorver);
+        html += `<br>⏳ Com <b>${nf.format(qtdArvores)}</b> árvore(s), levaria ~<b>${nf.format(anosComp)}</b> ano(s) para compensar.`;
+      }
+
+      resultadoEl.innerHTML = html;
+
+      // Mensagem detalhada
+      const especieNome = especieEl.options[especieEl.selectedIndex]?.text || '—';
+      const usandoEsp = usarEspecieEl.value === 'sim' && especieEl.value !== 'custom';
+      const origemAbs = usandoEsp ? `valor padrão da espécie <b>${especieNome}</b>` : `valor informado manualmente`;
+      mensagemEl.innerHTML = `Cálculo usando ${origemAbs}: <b>${nf.format(absorver)}</b> kg CO₂/árvore/ano. Combustível: <b>${combustivel}</b>.`;
+    }
+
+    // Listeners
+    ['input','change'].forEach(evt => {
+      [litrosEl, combEl, especieEl, usarEspecieEl, absorverEl, anosEl, qtdArvoresEl].forEach(el => el.addEventListener(evt, (e)=>{
+        if (e.target === especieEl || e.target === usarEspecieEl){
+          syncAbsorcaoDaEspecie();
+        }
+        calcularCO2();
+      }));
+    });
+    $('btnCalcular').addEventListener('click', ()=>{ syncAbsorcaoDaEspecie(); calcularCO2(); });
+
+    // Restaurar preferências ao carregar
+    (function init(){
+      try {
+        const savedAbs = localStorage.getItem('co2_absorver');
+        if (savedAbs) absorverEl.value = savedAbs;
+        const savedEsp = localStorage.getItem('co2_especie');
+        if (savedEsp) especieEl.value = savedEsp;
+        const savedUse = localStorage.getItem('co2_usarEspecie');
+        if (savedUse) usarEspecieEl.value = savedUse;
+      } catch (e) {}
+      syncAbsorcaoDaEspecie();
+      calcularCO2();
+    })();
+  </script>
+</body>
+</html>
